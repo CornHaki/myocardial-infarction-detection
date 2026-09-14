@@ -53,7 +53,7 @@ The XAI module successfully demonstrates that the network mathematically priorit
 
 **1. Clone the repository**
 ```bash
-git clone [https://github.com/yourusername/ECG-EfficientNet-MSA.git](https://github.com/yourusername/ECG-EfficientNet-MSA.git)
+git clone [https://github.com/CornHaki/myocardial-infarction-detection.git](https://github.com/CornHaki/myocardial-infarction-detection.git)
 cd ECG-EfficientNet-MSA
 ```
 **2. Install dependencies**
