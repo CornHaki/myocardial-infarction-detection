@@ -7,8 +7,10 @@
 </p>
 
 <p align="center">
-  <strong>An explainable deep learning framework for classifying cardiac conditions
-  from ECG images using EfficientNet-B0, Multi-Scale Attention, and Grad-CAM.</strong>
+  <strong>
+    An explainable deep learning framework for classifying cardiac conditions
+    from ECG images using EfficientNet-B0, Multi-Scale Attention, and Grad-CAM.
+  </strong>
 </p>
 
 <p align="center">
@@ -20,28 +22,29 @@
 </p>
 
 <p align="center">
-  <a href="#-overview">Overview</a> •
-  <a href="#-architecture">Architecture</a> •
-  <a href="#-dataset">Dataset</a> •
-  <a href="#-results">Results</a> •
-  <a href="#-explainable-ai">XAI</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-roadmap">Roadmap</a>
+  <a href="#overview">Overview</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#dataset">Dataset</a> •
+  <a href="#results">Results</a> •
+  <a href="#explainable-ai">XAI</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#roadmap">Roadmap</a>
 </p>
+
 ---
 
-## 📌 Overview
+## Overview
 
 Electrocardiography (ECG) is one of the most widely used non-invasive tools for evaluating cardiac activity. However, automated interpretation of ECG recordings remains challenging because clinically relevant patterns can occur across different spatial scales and may be subtle or difficult to distinguish visually.
 
 This project explores a **computer vision-based deep learning approach** for classifying ECG images into four cardiac-condition categories:
 
-| Class                             | Description                                              |
-| --------------------------------- | -------------------------------------------------------- |
+| Class | Description |
+|---|---|
 | 🫀 **Myocardial Infarction (MI)** | ECG patterns associated with acute myocardial infarction |
-| ⚡ **Abnormal Heartbeat**          | ECGs exhibiting abnormal cardiac rhythm patterns         |
-| 🩺 **History of MI**              | ECGs associated with previous myocardial infarction      |
-| ❤️ **Normal**                     | ECGs without the target abnormalities                    |
+| ⚡ **Abnormal Heartbeat** | ECGs exhibiting abnormal cardiac rhythm patterns |
+| 🩺 **History of MI** | ECGs associated with previous myocardial infarction |
+| ❤️ **Normal** | ECGs without the target abnormalities |
 
 The proposed model combines an **EfficientNet-B0 backbone** with a custom **Multi-Scale Attention (MSA)** mechanism to capture ECG morphology at multiple levels of abstraction.
 
@@ -51,9 +54,9 @@ To improve interpretability, the system integrates **Gradient-weighted Class Act
 
 ---
 
-# ✨ Key Features
+## Key Features
 
-### 🧠 Multi-Scale Attention
+### Multi-Scale Attention
 
 The model extends EfficientNet-B0 by extracting feature representations from multiple intermediate stages of the backbone.
 
@@ -61,15 +64,15 @@ Features from **Blocks 3, 4, and 6** are combined to provide complementary repre
 
 This allows the network to learn:
 
-* Fine-grained waveform structures
-* QRS complex characteristics
-* ST-segment morphology
-* Broader lead-level spatial patterns
-* Global ECG layout information
+- Fine-grained waveform structures
+- QRS complex characteristics
+- ST-segment morphology
+- Broader lead-level spatial patterns
+- Global ECG layout information
 
 ---
 
-### 🔍 Explainable AI with Grad-CAM
+### Explainable AI with Grad-CAM
 
 Deep learning models can achieve strong classification performance while remaining difficult to interpret.
 
@@ -77,24 +80,24 @@ This project integrates **Grad-CAM** to visualize the spatial regions that influ
 
 The resulting heatmaps can be used to investigate whether the model focuses on:
 
-* ECG waveform regions
-* QRS complexes
-* ST segments
-* T-wave regions
-* Lead-specific areas
+- ECG waveform regions
+- QRS complexes
+- ST segments
+- T-wave regions
+- Lead-specific areas
 
 rather than irrelevant image artifacts such as:
 
-* Grid lines
-* Borders
-* Printed headers
-* Background regions
+- Grid lines
+- Borders
+- Printed headers
+- Background regions
 
 This provides an additional layer of model inspection beyond conventional classification metrics.
 
 ---
 
-### ⚖️ Imbalanced Dataset Handling
+### Imbalanced Dataset Handling
 
 Medical datasets often contain unequal numbers of samples across diagnostic categories.
 
@@ -110,22 +113,22 @@ This increases the penalty associated with misclassifying underrepresented class
 
 ---
 
-### 📊 Comprehensive Evaluation
+### Comprehensive Evaluation
 
 The evaluation pipeline tracks multiple classification metrics rather than relying solely on accuracy.
 
 Current evaluation includes:
 
-* Accuracy
-* Precision
-* Recall
-* F1-score
-* Confusion Matrix
-* Grad-CAM visualizations
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion Matrix
+- Grad-CAM visualizations
 
 ---
 
-# 🏗️ Architecture
+## Architecture
 
 The current system follows the pipeline:
 
@@ -183,13 +186,13 @@ The current system follows the pipeline:
 
 ---
 
-# 🔬 Methodology
+## Methodology
 
-## 1. Image Preprocessing
+### 1. Image Preprocessing
 
 Input ECG images are transformed into a format suitable for the convolutional neural network.
 
-### Preprocessing pipeline
+#### Preprocessing Pipeline
 
 ```text
 Raw ECG Image
@@ -213,21 +216,21 @@ The final input tensor has the shape:
 
 where:
 
-* `3` represents RGB channels
-* `224 × 224` represents the spatial resolution
+- `3` represents RGB channels
+- `224 × 224` represents the spatial resolution
 
 ---
 
-## 2. EfficientNet-B0 Backbone
+### 2. EfficientNet-B0 Backbone
 
 The primary feature extractor is **EfficientNet-B0**.
 
 EfficientNet provides a strong balance between:
 
-* Accuracy
-* Computational efficiency
-* Parameter count
-* Feature extraction capability
+- Accuracy
+- Computational efficiency
+- Parameter count
+- Feature extraction capability
 
 The backbone uses **Mobile Inverted Bottleneck Convolution (MBConv)** blocks to progressively transform the input image into increasingly abstract representations.
 
@@ -235,7 +238,7 @@ Early layers learn lower-level visual structures, while deeper layers capture mo
 
 ---
 
-## 3. Multi-Scale Feature Extraction
+### 3. Multi-Scale Feature Extraction
 
 Instead of relying only on the final feature representation, the proposed architecture extracts intermediate feature maps from selected EfficientNet stages.
 
@@ -249,7 +252,7 @@ Block 6
 
 These representations provide different levels of spatial and semantic information.
 
-### Feature hierarchy
+#### Feature Hierarchy
 
 ```text
 Early Features
@@ -272,7 +275,7 @@ Deep Features
 
 ---
 
-# 🎯 Multi-Scale Attention
+## Multi-Scale Attention
 
 The extracted feature representations are fused and passed through a lightweight attention mechanism.
 
@@ -284,20 +287,19 @@ Conceptually:
 Feature Scale 1 ──┐
                   │
 Feature Scale 2 ──┼──► Feature Fusion ──► Attention
-                  │
-Feature Scale 3 ──┘                         │
-                                            ▼
-                                   Weighted Representation
-                                            │
-                                            ▼
-                                   Classification Head
+                  │                              │
+Feature Scale 3 ──┘                              ▼
+                                         Weighted Representation
+                                                  │
+                                                  ▼
+                                         Classification Head
 ```
 
 The objective is to allow the network to dynamically emphasize the feature representation most useful for the current input rather than treating all scales equally.
 
 ---
 
-# 🧮 Loss Function
+## Loss Function
 
 To address class imbalance, the model uses weighted Cross-Entropy Loss.
 
@@ -309,25 +311,78 @@ L = - Σ wᵧ log(pᵧ)
 
 where:
 
-* `L` = classification loss
-* `wᵧ` = weight assigned to the target class
-* `pᵧ` = predicted probability of the target class
+- `L` = classification loss
+- `wᵧ` = weight assigned to the target class
+- `pᵧ` = predicted probability of the target class
 
 Class weights are derived using inverse class frequency.
 
 ---
 
-# 🔎 Explainable AI
+## Dataset
 
-## Grad-CAM
+The model is designed to classify ECG images into four cardiac-condition categories:
+
+| Class | Description |
+|---|---|
+| **Myocardial Infarction (MI)** | ECGs associated with myocardial infarction |
+| **Abnormal Heartbeat** | ECGs exhibiting abnormal cardiac rhythm patterns |
+| **History of MI** | ECGs associated with previous myocardial infarction |
+| **Normal** | ECGs without the target abnormalities |
+
+### Dataset Organization
+
+A typical directory structure is:
+
+```text
+dataset/
+├── train/
+│   ├── MI/
+│   ├── Abnormal_Heartbeat/
+│   ├── History_of_MI/
+│   └── Normal/
+│
+├── validation/
+│   ├── MI/
+│   ├── Abnormal_Heartbeat/
+│   ├── History_of_MI/
+│   └── Normal/
+│
+└── test/
+    ├── MI/
+    ├── Abnormal_Heartbeat/
+    ├── History_of_MI/
+    └── Normal/
+```
+
+> **Note:** Dataset source, patient count, class distribution, and exact train/validation/test split should be documented here based on the actual dataset used in the experiments.
+
+### Data Preprocessing
+
+ECG images are:
+
+1. Resized to `224 × 224`
+2. Converted to RGB
+3. Converted into PyTorch tensors
+4. Normalized using ImageNet normalization parameters
+
+### Class Imbalance
+
+The training process incorporates inverse-frequency class weighting to reduce the influence of class imbalance.
+
+This is particularly important when some diagnostic categories contain significantly fewer training samples than others.
+
+---
+
+## Explainable AI
+
+### Grad-CAM
 
 **Gradient-weighted Class Activation Mapping (Grad-CAM)** is used to generate visual explanations for model predictions.
 
 The technique uses gradients flowing into a target convolutional layer to determine which spatial regions contributed most strongly to the predicted class.
 
-### Interpretation
-
-A typical workflow is:
+### Grad-CAM Workflow
 
 ```text
 ECG Image
@@ -351,33 +406,33 @@ Grad-CAM Heatmap
 Overlay on Original ECG
 ```
 
-The heatmap provides a visual representation of the model's attention.
+The heatmap provides a visual representation of the model's activation for the selected prediction.
 
-### Example interpretation
+### Interpretation
 
 For an MI prediction, the model may place greater activation around regions containing clinically meaningful waveform morphology such as:
 
-* ST-segment changes
-* QRS complexes
-* T-wave morphology
-* Lead-specific waveform regions
+- ST-segment changes
+- QRS complexes
+- T-wave morphology
+- Lead-specific waveform regions
 
 However, **visual correspondence alone does not establish clinical validity**. Grad-CAM is used here primarily as a model interpretability and debugging mechanism.
 
 ---
 
-# 📊 Results
+## Results
 
 The current evaluation split produced the following results:
 
-| Metric              |      Result |
-| ------------------- | ----------: |
-| **Test Accuracy**   | **100.00%** |
-| **Macro Precision** |    **1.00** |
-| **Macro Recall**    |    **1.00** |
-| **Macro F1-Score**  |    **1.00** |
-| **False Positives** |       **0** |
-| **False Negatives** |       **0** |
+| Metric | Result |
+|---|---:|
+| **Test Accuracy** | **100.00%** |
+| **Macro Precision** | **1.00** |
+| **Macro Recall** | **1.00** |
+| **Macro F1-Score** | **1.00** |
+| **False Positives** | **0** |
+| **False Negatives** | **0** |
 
 ### Confusion Matrix
 
@@ -394,11 +449,11 @@ Actual   MI   │ ✓    0     0      0
               └────────────────────────
 ```
 
-> **Research note:** A perfect score on a single-source dataset should not be interpreted as evidence of clinical-level generalization. Such performance can result from dataset characteristics, limited sample diversity, preprocessing artifacts, or patient-level leakage.
+> **Research Note:** A perfect score on a single-source dataset should not be interpreted as evidence of clinical-level generalization. Such performance can result from dataset characteristics, limited sample diversity, preprocessing artifacts, or patient-level leakage.
 
 ---
 
-# ⚠️ Limitations
+## Limitations
 
 The current implementation has several important limitations.
 
@@ -426,12 +481,12 @@ Therefore, it should be considered a **research prototype rather than a diagnost
 
 ---
 
-# 📁 Project Structure
+## Project Structure
 
 A recommended project structure is:
 
 ```text
-ECG-EfficientNet-MSA/
+myocardial-infarction-detection/
 │
 ├── data/
 │   ├── train/
@@ -467,21 +522,21 @@ ECG-EfficientNet-MSA/
 
 ---
 
-# ⚙️ Installation
+## Installation
 
-## Prerequisites
+### Prerequisites
 
 Make sure the following are installed:
 
-* Python 3.8+
-* pip
-* Git
-* PyTorch 2.0+
-* CUDA-capable GPU *(recommended but optional)*
+- Python 3.8+
+- pip
+- Git
+- PyTorch 2.0+
+- CUDA-capable GPU *(recommended but optional)*
 
 ---
 
-## 1. Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/CornHaki/myocardial-infarction-detection.git
@@ -490,16 +545,16 @@ cd myocardial-infarction-detection
 
 ---
 
-## 2. Create a Virtual Environment
+### 2. Create a Virtual Environment
 
-### Windows
+#### Windows
 
 ```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
-### macOS / Linux
+#### macOS / Linux
 
 ```bash
 python3 -m venv venv
@@ -508,7 +563,7 @@ source venv/bin/activate
 
 ---
 
-## 3. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -518,9 +573,9 @@ If you need a CUDA-enabled PyTorch installation, install the appropriate PyTorch
 
 ---
 
-# 🚀 Usage
+## Usage
 
-## Model Evaluation
+### Model Evaluation
 
 Place the trained model weights inside the `models/` directory.
 
@@ -539,15 +594,15 @@ python evaluate.py --image_path ./sample_ecg.jpg
 
 The evaluation pipeline can generate:
 
-* Predicted class
-* Prediction confidence
-* Classification metrics
-* Confusion matrix
-* Grad-CAM visualization
+- Predicted class
+- Prediction confidence
+- Classification metrics
+- Confusion matrix
+- Grad-CAM visualization
 
 ---
 
-# 🧪 Training
+## Training
 
 A typical training workflow is:
 
@@ -583,45 +638,45 @@ Model Checkpoint
 
 ---
 
-# 🖥️ Hardware
+## Hardware
 
 The project can run on CPU for experimentation, but GPU acceleration is strongly recommended for training.
 
-Recommended environment:
+### Recommended Environment
 
-| Component | Recommendation              |
-| --------- | --------------------------- |
-| CPU       | Modern multi-core processor |
-| RAM       | 8 GB+                       |
-| GPU       | NVIDIA CUDA-compatible GPU  |
-| VRAM      | 4 GB+ recommended           |
-| Storage   | SSD recommended             |
-| OS        | Windows / Linux / macOS     |
+| Component | Recommendation |
+|---|---|
+| CPU | Modern multi-core processor |
+| RAM | 8 GB+ |
+| GPU | NVIDIA CUDA-compatible GPU |
+| VRAM | 4 GB+ recommended |
+| Storage | SSD recommended |
+| OS | Windows / Linux / macOS |
 
 ---
 
-# 🛣️ Roadmap
+## Roadmap
 
 The long-term goal is to evolve this image-based research prototype into a **multimodal ECG analysis platform**.
 
-## Phase 1 — 2D ECG Vision Model ✅
+### Phase 1 — 2D ECG Vision Model ✅
 
-* [x] ECG image preprocessing
-* [x] EfficientNet-B0 backbone
-* [x] Multi-scale feature extraction
-* [x] Attention-based feature fusion
-* [x] Class-weighted loss
-* [x] Four-class classification
-* [x] Model evaluation
-* [x] Grad-CAM integration
+- [x] ECG image preprocessing
+- [x] EfficientNet-B0 backbone
+- [x] Multi-scale feature extraction
+- [x] Attention-based feature fusion
+- [x] Class-weighted loss
+- [x] Four-class classification
+- [x] Model evaluation
+- [x] Grad-CAM integration
 
 ---
 
-## Phase 2 — CardioFusion-XAI 🚧
+### Phase 2 — CardioFusion-XAI 🚧
 
 The next generation of the architecture will combine ECG images with raw ECG signals.
 
-### Proposed architecture
+#### Proposed Architecture
 
 ```text
                  ECG Input
@@ -632,7 +687,7 @@ The next generation of the architecture will combine ECG images with raw ECG sig
      ECG Image            Raw ECG Signal
           │                   │
           ▼                   ▼
- EfficientNet          1D Temporal Encoder
+  EfficientNet          1D Temporal Encoder
           │                   │
           └─────────┬─────────┘
                     ▼
@@ -640,38 +695,38 @@ The next generation of the architecture will combine ECG images with raw ECG sig
           Attention Fusion
                     │
                     ▼
-             Gated Fusion
+              Gated Fusion
                     │
                     ▼
            Classification Head
                     │
                     ▼
-             Final Prediction
+              Final Prediction
                     │
                     ▼
-              XAI Layer
+                 XAI Layer
 ```
 
-Planned components include:
+### Planned Components
 
-* PTB-XL ECG dataset
-* WFDB signal processing
-* 1D temporal encoder
-* Multi-lead ECG representation
-* Lead-aware attention
-* Cross-modal feature fusion
-* Gated multimodal learning
-* Improved XAI
+- PTB-XL ECG dataset
+- WFDB signal processing
+- 1D temporal encoder
+- Multi-lead ECG representation
+- Lead-aware attention
+- Cross-modal feature fusion
+- Gated multimodal learning
+- Improved XAI
 
 ---
 
-# 🌐 Phase 3 — Full-Stack Deployment
+## Full-Stack Deployment
 
 The final system is intended to evolve into an interactive web platform.
 
-### Proposed technology stack
+### Proposed Technology Stack
 
-**Frontend**
+#### Frontend
 
 ```text
 React
@@ -680,7 +735,7 @@ Framer Motion
 Chart.js
 ```
 
-**Backend**
+#### Backend
 
 ```text
 Python
@@ -688,7 +743,7 @@ FastAPI
 PyTorch
 ```
 
-**Data / Infrastructure**
+#### Data / Infrastructure
 
 ```text
 PostgreSQL / MongoDB
@@ -696,7 +751,7 @@ Docker
 Cloud GPU Infrastructure
 ```
 
-### Proposed application flow
+### Proposed Application Flow
 
 ```text
               User
@@ -713,7 +768,7 @@ Cloud GPU Infrastructure
         │               │
         └───────┬───────┘
                 ▼
-       CardioFusion-XAI
+        CardioFusion-XAI
                 │
         ┌───────┴────────┐
         ▼                ▼
@@ -726,29 +781,29 @@ Cloud GPU Infrastructure
 
 ---
 
-# 🔬 Future Research Directions
+## Future Research Directions
 
 Potential future improvements include:
 
-* Patient-independent train/test splitting
-* External dataset validation
-* Cross-dataset evaluation
-* Multi-lead signal modeling
-* Data augmentation
-* Calibration and uncertainty estimation
-* Robustness testing
-* Ablation studies
-* Attention visualization
-* SHAP-based analysis
-* Model comparison against CNN and Transformer architectures
-* Vision Transformer experimentation
-* Self-supervised ECG representation learning
-* Federated learning for privacy-preserving training
-* Clinical expert evaluation
+- Patient-independent train/test splitting
+- External dataset validation
+- Cross-dataset evaluation
+- Multi-lead signal modeling
+- Data augmentation
+- Calibration and uncertainty estimation
+- Robustness testing
+- Ablation studies
+- Attention visualization
+- SHAP-based analysis
+- Model comparison against CNN and Transformer architectures
+- Vision Transformer experimentation
+- Self-supervised ECG representation learning
+- Federated learning for privacy-preserving training
+- Clinical expert evaluation
 
 ---
 
-# 📈 Recommended Evaluation Strategy
+## Recommended Evaluation Strategy
 
 For stronger research validity, future experiments should evaluate the model using:
 
@@ -793,45 +848,45 @@ This helps determine whether the proposed components genuinely contribute to per
 
 ---
 
-# 🧰 Technology Stack
+## Technology Stack
 
-| Category                 | Technology           |
-| ------------------------ | -------------------- |
-| Programming Language     | Python               |
-| Deep Learning            | PyTorch              |
-| Backbone                 | EfficientNet-B0      |
-| Computer Vision          | Torchvision / PIL    |
-| Explainability           | Grad-CAM             |
-| Data Processing          | NumPy / Pandas       |
-| Evaluation               | Scikit-learn         |
-| Visualization            | Matplotlib           |
-| Future API               | FastAPI              |
-| Future Frontend          | React + Tailwind CSS |
-| Future Signal Processing | WFDB                 |
-| Deployment               | Docker               |
+| Category | Technology |
+|---|---|
+| Programming Language | Python |
+| Deep Learning | PyTorch |
+| Backbone | EfficientNet-B0 |
+| Computer Vision | Torchvision / PIL |
+| Explainability | Grad-CAM |
+| Data Processing | NumPy / Pandas |
+| Evaluation | Scikit-learn |
+| Visualization | Matplotlib |
+| Future API | FastAPI |
+| Future Frontend | React + Tailwind CSS |
+| Future Signal Processing | WFDB |
+| Deployment | Docker |
 
 ---
 
-# 📚 Research Concepts
+## Research Concepts
 
 This project brings together several important areas of modern AI research:
 
-* Deep Learning
-* Computer Vision
-* Medical AI
-* ECG Signal Analysis
-* Transfer Learning
-* Efficient CNN Architectures
-* Attention Mechanisms
-* Multi-Scale Feature Learning
-* Explainable AI
-* Model Interpretability
-* Imbalanced Classification
-* Multimodal Learning
+- Deep Learning
+- Computer Vision
+- Medical AI
+- ECG Signal Analysis
+- Transfer Learning
+- Efficient CNN Architectures
+- Attention Mechanisms
+- Multi-Scale Feature Learning
+- Explainable AI
+- Model Interpretability
+- Imbalanced Classification
+- Multimodal Learning
 
 ---
 
-# 🎓 Academic Context
+## Academic Context
 
 This project is being developed as part of an **MCA research/capstone initiative at Cotton University**.
 
@@ -845,7 +900,7 @@ The planned multimodal extension further investigates whether combining **ECG im
 
 ---
 
-# ⚠️ Medical Disclaimer
+## Medical Disclaimer
 
 This project is intended **strictly for educational and research purposes**.
 
@@ -857,11 +912,11 @@ If you are experiencing symptoms that could indicate a cardiac emergency, seek i
 
 ---
 
-# 🤝 Contributing
+## Contributing
 
 Contributions, research ideas, experiments, and technical improvements are welcome.
 
-### Contribution workflow
+### Contribution Workflow
 
 ```bash
 # Fork the repository
@@ -882,15 +937,15 @@ git push origin feature/your-feature
 
 When contributing, please consider:
 
-* Keeping experiments reproducible
-* Documenting architectural changes
-* Including evaluation results
-* Avoiding patient-identifiable data
-* Clearly separating experimental results from validated findings
+- Keeping experiments reproducible
+- Documenting architectural changes
+- Including evaluation results
+- Avoiding patient-identifiable data
+- Clearly separating experimental results from validated findings
 
 ---
 
-# 📜 License
+## License
 
 This project is intended for academic and research use.
 
@@ -906,7 +961,7 @@ or another license appropriate for the dataset, source code, and research object
 
 ---
 
-# 👨‍💻 Author
+## Author
 
 <p align="center">
 
@@ -930,16 +985,16 @@ AI Developer • Full-Stack Software Engineer • MCA Student
 
 ---
 
-# ⭐ Acknowledgements
+## Acknowledgements
 
 This project builds upon research and open-source work in:
 
-* Efficient convolutional neural networks
-* ECG classification
-* Explainable artificial intelligence
-* Grad-CAM
-* Medical image analysis
-* PyTorch deep learning
+- Efficient convolutional neural networks
+- ECG classification
+- Explainable artificial intelligence
+- Grad-CAM
+- Medical image analysis
+- PyTorch deep learning
 
 Appropriate citations should be added for the datasets, pretrained architectures, and external research implementations used by the project.
 
