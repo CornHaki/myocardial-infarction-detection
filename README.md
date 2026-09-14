@@ -56,3 +56,22 @@ The XAI module successfully demonstrates that the network mathematically priorit
 git clone [https://github.com/yourusername/ECG-EfficientNet-MSA.git](https://github.com/yourusername/ECG-EfficientNet-MSA.git)
 cd ECG-EfficientNet-MSA
 ```
+**2. Install dependencies**
+```Bash
+pip install -r requirements.txt
+```
+**3. Run the evaluation script**
+```Bash
+# Ensure your saved .pth weights are in the /models directory
+python evaluate.py --image_path ./sample_ecg.jpg
+```
+---
+**🔮 Future Scope & Roadmap**
+- As a Master of Computer Applications (MCA) capstone initiative at Cotton University, this project is currently evolving from a 2D vision model into a deployable, multimodal medical platform.
+- **Phase 2**: CardioFusion-XAI (In Progress): Upgrading the architecture to a dual-branch network. A new 1D Temporal Encoder will process raw multi-lead voltage arrays (WFDB format from PTB-XL) alongside the 2D images, merging them via a lead-aware cross-attention gated fusion module.
+- **Full-Stack Clinical Deployment**: Wrapping the PyTorch inference engine in a high-performance FastAPI backend, served to a responsive, interactive React / Tailwind CSS frontend dashboard for real-time, drag-and-drop clinical analysis.
+👨‍💻 Author
+Dimpal Baishya
+AI Developer & Full-Stack Software Engineer
+GitHub
+LinkedIn
