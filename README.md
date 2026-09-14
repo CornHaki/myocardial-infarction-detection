@@ -1,4 +1,9 @@
 # ECG Analysis for Myocardial Infarction Detection using Deep Learning
+<p align="center">
+  <strong>
+    ECG Analysis • Multi-Scale Attention • Explainable AI • Medical Deep Learning
+  </strong>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
