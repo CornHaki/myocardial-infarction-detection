@@ -74,6 +74,7 @@ python evaluate.py --image_path ./sample_ecg.jpg
 ## **👨‍💻 Author**
 **Dimpal Baishya**
 AI Developer & Full-Stack Software Engineer
+
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/dimpalbaishya)
 
 [![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](https://github.com/CornHaki)
