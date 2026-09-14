@@ -1,8 +1,14 @@
-# ECG Analysis for Myocardial Infarction Detection using Deep Learning
+# 🫀 ECG Analysis for Myocardial Infarction Detection using Deep Learning
+
 <p align="center">
   <strong>
     ECG Analysis • Multi-Scale Attention • Explainable AI • Medical Deep Learning
   </strong>
+</p>
+
+<p align="center">
+  An explainable deep learning framework for classifying cardiac conditions
+  from ECG images using EfficientNet-B0, Multi-Scale Attention, and Grad-CAM.
 </p>
 
 <p align="center">
