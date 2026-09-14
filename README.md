@@ -70,8 +70,10 @@ python evaluate.py --image_path ./sample_ecg.jpg
 - As a Master of Computer Applications (MCA) capstone initiative at Cotton University, this project is currently evolving from a 2D vision model into a deployable, multimodal medical platform.
 - **Phase 2**: CardioFusion-XAI (In Progress): Upgrading the architecture to a dual-branch network. A new 1D Temporal Encoder will process raw multi-lead voltage arrays (WFDB format from PTB-XL) alongside the 2D images, merging them via a lead-aware cross-attention gated fusion module.
 - **Full-Stack Clinical Deployment**: Wrapping the PyTorch inference engine in a high-performance FastAPI backend, served to a responsive, interactive React / Tailwind CSS frontend dashboard for real-time, drag-and-drop clinical analysis.
-👨‍💻 Author
-Dimpal Baishya
+---
+## **👨‍💻 Author**
+**Dimpal Baishya**
 AI Developer & Full-Stack Software Engineer
-GitHub
-LinkedIn
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/dimpalbaishya)
+
+[![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](https://github.com/CornHaki)
