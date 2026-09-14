@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  An explainable deep learning framework for classifying cardiac conditions
-  from ECG images using EfficientNet-B0, Multi-Scale Attention, and Grad-CAM.
+  <strong>An explainable deep learning framework for classifying cardiac conditions
+  from ECG images using EfficientNet-B0, Multi-Scale Attention, and Grad-CAM.</strong>
 </p>
 
 <p align="center">
@@ -17,10 +17,6 @@
   <img src="https://img.shields.io/badge/Computer%20Vision-Deep%20Learning-8B5CF6?style=for-the-badge" alt="Computer Vision">
   <img src="https://img.shields.io/badge/XAI-Grad--CAM-F59E0B?style=for-the-badge" alt="Explainable AI">
   <img src="https://img.shields.io/badge/Status-Research%20Prototype-22C55E?style=for-the-badge" alt="Status">
-</p>
-
-<p align="center">
-  <strong>An explainable deep learning framework for automated classification of myocardial infarction and other cardiac conditions from ECG images.</strong>
 </p>
 
 <p align="center">
