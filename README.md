@@ -20,15 +20,14 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> •
-  <a href="#architecture">Architecture</a> •
-  <a href="#dataset">Dataset</a> •
-  <a href="#results">Results</a> •
-  <a href="#explainable-ai">XAI</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#roadmap">Roadmap</a>
+  <a href="#-overview">Overview</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-dataset">Dataset</a> •
+  <a href="#-results">Results</a> •
+  <a href="#-explainable-ai">XAI</a> •
+  <a href="#-installation">Installation</a> •
+  <a href="#-roadmap">Roadmap</a>
 </p>
-
 ---
 
 ## 📌 Overview
