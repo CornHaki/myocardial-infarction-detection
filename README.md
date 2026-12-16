@@ -1,29 +1,183 @@
-# Myocardial Infarction Detection from 12-Lead ECG (PTB-XL)
+# 🫀 ECG Analysis for Myocardial Infarction Detection using Deep Learning
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![Dataset](https://img.shields.io/badge/PhysioNet-PTB--XL%201.0.3-005A9C)
-![Status](https://img.shields.io/badge/status-research%20prototype-orange)
+<p align="center">
+  <strong>ECG Analysis • 1D Temporal Modelling • Attention • Explainable AI • Medical Deep Learning</strong>
+</p>
 
-A comparative deep learning study for binary myocardial infarction (MI) classification on the [PTB-XL](https://physionet.org/content/ptb-xl/1.0.3/) dataset. Three 1D networks operating on raw waveforms are compared with a 2D EfficientNet-B0 operating on STFT spectrograms, with 1D Grad-CAM for temporal interpretability.
+<p align="center">
+  <strong>
+    A patient-independent deep learning study that detects Myocardial Infarction from 12-lead ECG signals
+    in PTB-XL, comparing 1D CNN, Multi-Scale Attention, DenseNet + SE and EfficientNet-B0 models, with Grad-CAM.
+  </strong>
+</p>
 
-> [!WARNING]
-> This is an academic research prototype. It is not clinically validated and must not be used for diagnosis, screening, treatment, or any medical decision.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/Dataset-PTB--XL%201.0.3-8B5CF6?style=for-the-badge" alt="PTB-XL">
+  <img src="https://img.shields.io/badge/XAI-Grad--CAM-F59E0B?style=for-the-badge" alt="Explainable AI">
+  <img src="https://img.shields.io/badge/Status-Research%20Prototype-22C55E?style=for-the-badge" alt="Status">
+</p>
 
-## Contents
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#dataset">Dataset</a> •
+  <a href="#results">Results</a> •
+  <a href="#explainable-ai">XAI</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#roadmap">Roadmap</a>
+</p>
 
-- [Results](#results)
-- [Quick start](#quick-start)
-- [Dataset](#dataset)
-- [Method](#method)
-- [Explainability](#explainability)
-- [Limitations](#limitations)
-- [Roadmap](#roadmap)
-- [Citation](#citation)
+---
+
+## Overview
+
+Electrocardiography (ECG) is one of the most widely used non-invasive tools for evaluating cardiac activity. Automated interpretation remains challenging because clinically relevant patterns occur across different time scales and may be subtle.
+
+This project performs **binary classification** of 10-second, 12-lead ECG recordings:
+
+| Class | Description |
+|---|---|
+| 🫀 **Myocardial Infarction (MI)** | Records with at least one SCP code in the MI diagnostic class |
+| ❤️ **Normal / Other** | All remaining records, including other cardiac abnormalities |
+
+Four models are trained and compared on the same patient-independent split.
+
+> **Important:** This is an academic research prototype and is **not a clinically validated diagnostic system**. Predictions must not be used for diagnosis or treatment decisions.
+
+---
+
+## Key Features
+
+### Raw Signal Modelling
+The 1D models learn directly from voltage time series rather than pictures of ECGs.
+
+### Multi-Scale Attention
+Features from three convolutional depths (32, 64 and 128 channels) are pooled, then weighted by a learned softmax attention over the three scales.
+
+### DenseNet with Squeeze-and-Excitation
+Dense connections reuse earlier features, and an SE block re-weights feature channels (440,193 trainable parameters).
+
+### Explainable AI with Grad-CAM
+A 1D Grad-CAM highlights the time segments that contribute to the MI score.
+
+### Imbalanced Data Handling
+Inverse-frequency class weights in Cross-Entropy loss (Non-MI: 0.6679, MI: 1.9888).
+
+### Comprehensive Evaluation
+AUROC, AUPRC, accuracy, precision, sensitivity, specificity, F1, confusion matrices, and ROC / PR curves.
+
+---
+
+## Architecture
+
+```text
+                      PTB-XL 12-lead ECG (100 Hz, 10 s)
+                                     │
+                 ┌───────────────────┴───────────────────┐
+                 ▼                                       ▼
+        Band-pass 0.5–40 Hz                      Per-lead z-score
+        Per-lead z-score                         STFT spectrograms
+        800-sample crop                          3 × 224 × 224
+                 │                                       │
+     ┌───────────┼─────────────┐                         ▼
+     ▼           ▼             ▼                  EfficientNet-B0
+ Baseline    Multi-Scale    DenseNet                (ImageNet
+  1D CNN      Attention       + SE                  pretrained)
+     │           │             │                         │
+     └───────────┴─────────────┴────────────┬────────────┘
+                                            ▼
+                               MI  vs  Normal / Other
+```
+
+---
+
+## Methodology
+
+### 1. Signal Preprocessing (1D models)
+
+```text
+WFDB record (12 × 1000)
+      ↓
+NaN handling
+      ↓
+3rd-order Butterworth band-pass (0.5–40 Hz)
+      ↓
+Per-lead z-score normalization
+      ↓
+Crop to 800 samples (random in training, centre in validation/test)
+      ↓
+Model input [Batch, 12, 800]
+```
+
+Training augmentation: random crop, lead-wise amplitude scaling (0.85–1.15), Gaussian noise (p = 0.5) and lead dropout (p = 0.2).
+
+### 2. Spectrogram Preprocessing (EfficientNet-B0)
+
+The full 1000-sample signal is z-scored per lead and converted with an STFT (`n_fft=64`, `hop_length=8`). Leads are stacked in groups of four to form three channels, resized to 224 × 224 and ImageNet-normalized. Training uses amplitude scaling, noise, and time/frequency masking. No band-pass filter is applied in this branch.
+
+### 3. Models
+
+| Model | Summary |
+|---|---|
+| **1D Baseline CNN** | Three Conv1d blocks (32 → 64 → 128) and a fully connected head |
+| **1D Multi-Scale Attention** | Three scales fused through learned attention weights |
+| **1D DenseNet + SE** | Three dense blocks (4 layers each, growth rate 32) with channel attention |
+| **2D EfficientNet-B0** | Head warm-up, then fine-tuning of `features[4:]` |
+
+---
+
+## Loss Function
+
+```text
+L = - Σ wᵧ log(pᵧ)
+```
+
+where `wᵧ` is the inverse-frequency weight of the true class and `pᵧ` its predicted probability.
+
+| Model | Optimizer | Schedule | Epochs |
+|---|---|---|---|
+| Baseline CNN | Adam, lr 1e-3 | None | 50 |
+| Multi-Scale Attention | Adam, lr 1e-3 | ReduceLROnPlateau | 50 |
+| DenseNet + SE | AdamW, lr 1e-3 | ReduceLROnPlateau | 50 |
+| EfficientNet-B0 | AdamW, differential lr | ReduceLROnPlateau, early stopping | 3 + up to 12 |
+
+The checkpoint with the lowest validation loss is kept for each model.
+
+---
+
+## Dataset
+
+**[PTB-XL 1.0.3](https://physionet.org/content/ptb-xl/1.0.3/)** from PhysioNet, using the 100 Hz records.
+
+| Split | PTB-XL folds | Records | MI records |
+|---|---|---:|---:|
+| Train | 1–8 | 17,418 | 4,379 |
+| Validation | 9 | 2,183 | 540 |
+| Test | 10 | 2,198 | 550 |
+
+The official stratified folds keep patients separate. The notebook verifies **zero patient overlap** across all three splits.
+
+---
+
+## Explainable AI
+
+### Grad-CAM
+
+```text
+ECG Signal → Prediction → MI score gradients → Activation weighting → 1D heatmap → Overlay on Lead II
+```
+
+The notebook applies it to the DenseNet + SE model, plotting the waveform with shaded relevance and a separate importance curve.
+
+**Visual correspondence alone does not establish clinical validity.** Grad-CAM is used here for interpretation and debugging.
+
+---
 
 ## Results
 
-Held-out test set (PTB-XL fold 10, 2,198 records, 550 MI). Decision thresholds were selected on the validation set (fold 9) by maximizing F1.
+Test set (fold 10). Each decision threshold was tuned on validation fold 9 to maximize F1.
 
 | Model | Threshold | AUROC | AUPRC | Accuracy | Precision | Sensitivity | Specificity | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -32,114 +186,178 @@ Held-out test set (PTB-XL fold 10, 2,198 records, 550 MI). Decision thresholds w
 | 1D DenseNet + SE | 0.751 | **0.9279** | 0.8228 | 0.8676 | **0.7524** | 0.7018 | **0.9229** | 0.7262 |
 | 2D EfficientNet-B0 (STFT) | 0.514 | 0.8371 | 0.6453 | 0.7721 | 0.5329 | 0.7218 | 0.7888 | 0.6131 |
 
-Precision, sensitivity, and F1 refer to the MI class.
+### Key Observations
 
-**Key findings**
+- The three 1D models perform very similarly. The attention and DenseNet variants show no clear gain over the baseline.
+- The 1D models clearly outperform the spectrogram model in this setup. The two branches also differ in preprocessing and training, so this is not a pure 1D vs 2D comparison.
+- At the default threshold, the baseline and MSA models reach higher MI sensitivity (0.84 and 0.86) with lower precision (0.68 and 0.65).
 
-- The three 1D models have very similar AUROC (0.9263 to 0.9279) and AUPRC (0.8228 to 0.8300). Without confidence intervals or repeated runs, these differences should not be read as meaningful.
-- The baseline CNN has the highest sensitivity and F1 at its selected threshold, so the added architectural complexity did not clearly improve performance here.
-- The spectrogram model scored lower on every metric except sensitivity, where it exceeded only DenseNet + SE.
-
-## Quick start
-
-The notebook is designed for **Google Colab** with a GPU runtime and Google Drive (about 1.7 GB for the dataset archive, plus checkpoints).
-
-```bash
-git clone https://github.com/CornHaki/myocardial-infarction-detection.git
-```
-
-1. Open `myocardial_infarction_PTB_XL.ipynb` in Colab.
-2. Run the cells in order. Authorize Google Drive access when prompted.
-
-The notebook installs `wfdb`, downloads PTB-XL, trains all four models, evaluates them, and produces the Grad-CAM plots. Outputs are stored in `MyDrive/PTB_XL_Project/`:
-
-| File | Contents |
-|---|---|
-| `ptb-xl-dataset.zip` | Cached dataset archive |
-| `best_ecg_model.pth` | Baseline CNN |
-| `best_msa_ecg_model.pth` | Multi-Scale Attention |
-| `best_densenet_ecg_model.pth` | DenseNet + SE |
-| `best_efficientnet_b0_ecg.pth` | EfficientNet-B0 |
-
-To run locally, change the Colab-specific `/content/drive/...` paths.
-
-**Stack:** PyTorch, Torchvision, WFDB, NumPy, pandas, SciPy, scikit-learn, Matplotlib, Seaborn.
-
-## Dataset
-
-PTB-XL 1.0.3, using the 100 Hz recordings (12 leads, 1,000 samples each).
-
-**Target:** a record is labeled MI (`1`) if any of its `scp_codes` maps to the `MI` diagnostic class in `scp_statements.csv`. All other records are `Normal / Other` (`0`). The negative class is **not** a healthy-control group.
-
-**Split:** the predefined PTB-XL folds, with an explicit check that no patient appears in more than one partition.
-
-| Partition | Folds | Records | MI records |
-|---|---|---:|---:|
-| Train | 1–8 | 17,418 | 4,379 |
-| Validation | 9 | 2,183 | 540 |
-| Test | 10 | 2,198 | 550 |
-| **Total** | 1–10 | **21,799** | **5,469** |
-
-## Method
-
-### Preprocessing (1D models)
-
-1. Load WFDB records and handle NaN values.
-2. Apply a third-order Butterworth bandpass filter (0.5–40 Hz).
-3. Apply per-lead z-score normalization.
-4. Crop to 800 samples (8 s): random for training, center for validation and test.
-5. Augment training data only: lead-wise amplitude scaling, Gaussian noise, random lead dropout.
-
-Model input shape: `[batch, 12, 800]`.
-
-### Models
-
-| Model | Design |
-|---|---|
-| Baseline CNN | Three `Conv1d` blocks (32, 64, 128 channels) and a fully connected head |
-| Multi-Scale Attention | Pooled features from three depths, fused with learned per-record softmax weights |
-| DenseNet + SE | Three dense blocks of four layers, transition layers, squeeze-and-excitation, global average pooling (440,193 parameters) |
-| EfficientNet-B0 | Pretrained backbone on STFT images with a custom binary head |
-
-**STFT pipeline:** per-lead z-score → STFT (`n_fft=64`, `hop_length=8`) → log magnitude → 12 leads stacked into 3 channels of 4 → resize to 224×224 → ImageNet normalization, with time and frequency masking during training.
-
-### Training
-
-- **Loss:** cross-entropy with inverse-frequency class weights (Normal / Other 0.6679, MI 1.9888 in the initial 1D setup).
-- **Optimization:** Adam or AdamW with weight decay, depending on the experiment. MSA and DenseNet use `ReduceLROnPlateau`.
-- **Schedule:** baseline and DenseNet train for up to 50 epochs, saving the best validation-loss checkpoint.
-- **Fine-tuning:** EfficientNet trains the head for 3 epochs, then unfreezes the upper blocks with differential learning rates and early stopping.
-
-## Explainability
-
-A custom `GradCAM1D` class produces a temporal relevance curve from a target layer's activations and gradients. The notebook demonstrates it on DenseNet + SE, overlaying relevance on a selected lead and reporting the true label, prediction, and estimated MI probability.
-
-Grad-CAM shows which time regions influenced the model output. It does **not** establish that the model learned clinically valid ECG criteria.
+---
 
 ## Limitations
 
-- **No external validation.** All results come from one dataset and one test fold.
-- **No uncertainty estimates.** There are no confidence intervals, repeated seeds, or calibration analysis.
-- **Heterogeneous negative class.** `Normal / Other` includes non-MI abnormalities.
-- **Uncontrolled comparison.** The models differ in input representation and training configuration.
-- **Reproducibility.** Results may vary with hardware, CUDA operations, and library versions.
+1. **Single dataset:** no external validation across hospitals, devices or populations.
+2. **Single run:** no repeated seeds or confidence intervals, so small differences between models may be noise.
+3. **Missed cases:** at the tuned thresholds, about 24–30% of MI records are missed.
+4. **Broad negative class:** "Normal / Other" includes many non-MI abnormalities.
+5. **Labels:** any MI code counts as positive, regardless of its annotated likelihood.
+6. **No clinical validation:** no prospective study or comparison with clinicians.
+
+---
+
+## Project Structure
+
+```text
+myocardial-infarction-detection/
+│
+├── myocardial_infarction_PTB_XL.ipynb
+└── README.md
+```
+
+Checkpoints are saved to Google Drive under `PTB_XL_Project/`.
+
+---
+
+## Installation
+
+### Prerequisites
+- Google Colab with a GPU runtime (recommended)
+- Google Drive with space for the PTB-XL ZIP (about 1.7 GB)
+
+### Local Dependencies
+
+```bash
+pip install wfdb numpy pandas scipy torch torchvision scikit-learn matplotlib seaborn
+```
+
+Running locally also requires replacing the Google Drive mount and `/content/...` paths.
+
+---
+
+## Usage
+
+1. Open `myocardial_infarction_PTB_XL.ipynb` in Google Colab.
+2. Select a GPU runtime.
+3. Run the cells from top to bottom. The dataset is downloaded to Drive on the first run.
+
+```text
+Download PTB-XL → Patient split → MI labels → Datasets → Train → Evaluate → Grad-CAM → Compare
+```
+
+---
+
+## Hardware
+
+| Component | Recommendation |
+|---|---|
+| Runtime | Google Colab |
+| GPU | CUDA-compatible |
+| RAM | 8 GB+ |
+| Storage | About 5 GB free |
+
+---
 
 ## Roadmap
 
-- [ ] Report confidence intervals across multiple seeds
-- [ ] Run ablations for filtering, cropping, augmentation, and attention
-- [ ] Add calibration and subgroup analysis
-- [ ] Validate on an independent ECG dataset
-- [ ] Refactor the notebook into modules with config files and a pinned `requirements.txt`
+### Phase 1 — Model Comparison ✅
+- [x] Patient-independent split
+- [x] 1D signal pipeline
+- [x] Baseline CNN, Multi-Scale Attention and DenseNet + SE
+- [x] EfficientNet-B0 on spectrograms
+- [x] Validation-tuned thresholds
+- [x] Grad-CAM
 
-## Citation
+### Phase 2 — CardioFusion-XAI 🚧
 
-PTB-XL is distributed through PhysioNet under CC BY 4.0. If you use it, please cite:
+```text
+   ECG Image / Spectrogram        Raw ECG Signal
+             │                          │
+        2D Encoder              1D Temporal Encoder
+             └────────────┬─────────────┘
+              Lead-Aware Cross Attention
+                          ▼
+                    Gated Fusion → Classifier → XAI
+```
 
-- Wagner, P., Strodthoff, N., Bousseljot, R.-D., Samek, W., & Schaeffter, T. (2022). *PTB-XL, a large publicly available electrocardiography dataset* (version 1.0.3). PhysioNet. https://doi.org/10.13026/kfzx-aw45
-- Wagner, P., Strodthoff, N., Bousseljot, R.-D., Kreiseler, D., Lunze, F. I., Samek, W., & Schaeffter, T. (2020). PTB-XL, a large publicly available electrocardiography dataset. *Scientific Data*, 7, 154. https://doi.org/10.1038/s41597-020-0495-6
+---
+
+## Full-Stack Deployment (Proposed)
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Tailwind CSS, Chart.js |
+| Backend | FastAPI, PyTorch |
+| Infrastructure | PostgreSQL / MongoDB, Docker |
+
+---
+
+## Future Research Directions
+
+- External dataset validation
+- Ablation studies and multiple random seeds
+- Calibration and uncertainty estimation
+- Transformer and self-supervised ECG models
+- Clinical expert evaluation of Grad-CAM outputs
+
+---
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Language | Python |
+| Deep Learning | PyTorch, Torchvision |
+| Signal Processing | WFDB, SciPy |
+| Data | NumPy, Pandas |
+| Evaluation | Scikit-learn |
+| Visualization | Matplotlib, Seaborn |
+
+---
+
+## Academic Context
+
+This project is being developed as part of an **MCA research/capstone initiative at Cotton University**.
+
+---
+
+## Medical Disclaimer
+
+This project is intended **strictly for educational and research purposes**. It has not been approved or clinically validated. If you have symptoms of a cardiac emergency, seek immediate medical attention.
+
+---
+
+## Contributing
+
+```bash
+git checkout -b feature/your-feature
+git commit -m "Add: your feature"
+git push origin feature/your-feature
+# then open a Pull Request
+```
+
+---
+
+## License
+
+For academic and research use. Add a license file before public distribution, and cite PTB-XL and PhysioNet as their terms require.
+
+---
 
 ## Author
 
-**Dimpal Baishya**, MCA student
-[GitHub](https://github.com/CornHaki) · [LinkedIn](https://linkedin.com/in/dimpalbaishya)
+<p align="center">
+<strong>Dimpal Baishya</strong>
+<br>
+AI Developer • Full-Stack Software Engineer • MCA Student
+<br><br>
+<a href="https://github.com/CornHaki"><img src="https://img.shields.io/badge/GitHub-CornHaki-181717?style=for-the-badge&logo=github&logoColor=white"></a>
+<a href="https://linkedin.com/in/dimpalbaishya"><img src="https://img.shields.io/badge/LinkedIn-Dimpal%20Baishya-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"></a>
+</p>
+
+---
+
+<p align="center">
+  <strong>ECG Analysis • Deep Learning • Explainable AI</strong>
+  <br>
+  <sub>Built for research, experimentation, and responsible medical AI development.</sub>
+</p>
